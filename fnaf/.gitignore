@@ -45,12 +45,11 @@ __pycache__/
 .pytest_cache/
 
 
-# Only independently rendered tracks
-!/tools/phone_sfx.rs
-!/dub-synthetic/
-/dub-synthetic/*
-!/dub-synthetic/voiceover1c.flac
-!/dub-synthetic/voiceover2a.flac
-!/dub-synthetic/voiceover3.flac
-!/dub-synthetic/voiceover4.flac
-!/dub-synthetic/voiceover5.flac
+# Only isolated Piper speech tracks
+!/dub-voice/
+/dub-voice/*
+!/dub-voice/voiceover1c.flac
+!/dub-voice/voiceover2a.flac
+!/dub-voice/voiceover3.flac
+!/dub-voice/voiceover4.flac
+!/dub-voice/voiceover5.flac

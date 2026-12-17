@@ -10,7 +10,7 @@ The original games and their assets belong to Scott Cawthon.
 
 You’ll need to supply your own authorized local resources to build and run a port.
 The first port includes Brazilian Portuguese subtitles and a dubbing tool.
-The five included tracks use Piper speech and independently synthesized effects.
+The five included tracks contain only Piper speech. The build adds sound effects from your local game files.
 
 ## Collection
 
@@ -55,27 +55,30 @@ before it can build. Use only resources you have permission to use.
   must be square with the indicated size in pixels. Windows MSVC builds also
   require `art/rust-icon.ico` and the Windows SDK.
 
-### Optional Brazilian Portuguese dubbing
+### Brazilian Portuguese dubbing
 
-Listen to the [five PT-BR calls](fnaf/dub-synthetic/). The build uses these FLACs
-by default. A local mix in `dub-ptbr/` takes precedence for the corresponding night.
+The [five voice tracks](fnaf/dub-voice/) contain only Piper speech. The initial
+silence leaves room for the phone to ring. Subtitles work independently.
 
-To render the included version, run `python tools/render_synthetic_dub.py`
-with Python, Piper TTS, FFmpeg and Rust installed. The renderer uses subtitle
-timings and [procedural Rust effects](fnaf/tools/phone_sfx.rs). It does not read
-game recordings. The bell, receiver clicks, knocks, chimes, footsteps and
-distorted voices are synthesized independently.
+Install Python 3.10+ and FFmpeg before building. Cargo runs
+`tools/generate_ptbr_dub.py` automatically. The mixer takes the rings,
+receiver clicks and call endings from local recordings. For Night 4 it also
+mixes local knocks, music box, groans and footsteps under the Portuguese speech.
+It reads `assets-lossless/sounds/` first and can fall back to WAVs in
+`assets/sounds/`. The final mixes are embedded from Cargo’s build directory.
+Building and playing require no Piper model or voice download.
 
-The separate local tracks in `dub-ptbr/` mix speech with original ringtones and sound
-effects, so Git ignores this directory. To regenerate the tracks locally, install
-Piper TTS and FFmpeg, prepare the WAV files in `assets/sounds/` and run:
+To export the mixes separately, run the following from `fnaf/`. This replaces
+the five local files in `dub-ptbr/`, which Git ignores.
 
 ```powershell
 python tools/generate_ptbr_dub.py
 ```
 
-The script reads `src/subtitles.rs` and downloads the voice model if needed.
-Regenerate the tracks before building to include them in the executable.
+Only maintainers regenerating the isolated voices need Piper TTS.
+`python tools/render_ptbr_voice.py` reads `src/subtitles.rs`, downloads
+the Faber voice model if missing and replaces the speech files in `dub-voice/`.
+Keep all mixes and game recordings out of that directory.
 
 ### Build and test
 

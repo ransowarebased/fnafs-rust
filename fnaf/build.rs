@@ -121,16 +121,20 @@ fn main() {
     embed_windows_icon(&manifest_dir, &out);
     let mut files = Vec::new();
     walk(&root, &root, &mut files);
-    println!("cargo:rerun-if-changed=dub-ptbr");
-    println!("cargo:rerun-if-changed=dub-synthetic");
+    println!("cargo:rerun-if-changed=dub-voice");
+    println!("cargo:rerun-if-changed=tools/generate_ptbr_dub.py");
+    println!("cargo:rerun-if-changed=assets/sounds");
+    println!("cargo:rerun-if-env-changed=PYTHON");
+    let mixes = out.join("dub-ptbr");
+    let python = env::var_os("PYTHON").unwrap_or_else(|| "python".into());
+    let status = Command::new(python)
+        .args(["-B", "tools/generate_ptbr_dub.py", "--out"])
+        .arg(&mixes)
+        .status()
+        .expect("Install Python or set PYTHON to the interpreter path");
+    assert!(status.success(), "PT-BR mix failed. Check FFmpeg and local sounds.");
     for stem in ["voiceover1c", "voiceover2a", "voiceover3", "voiceover4", "voiceover5"] {
-        let key = format!("dub-ptbr/{stem}.flac");
-        let local = manifest_dir.join(&key);
-        let synthetic = manifest_dir.join("dub-synthetic").join(format!("{stem}.flac"));
-        let track = if local.is_file() { local } else { synthetic };
-        if track.is_file() {
-            files.push((key, track));
-        }
+        files.push((format!("dub-ptbr/{stem}.flac"), mixes.join(format!("{stem}.flac"))));
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let mut blob = fs::File::create(out.join("assets.pack")).unwrap();
