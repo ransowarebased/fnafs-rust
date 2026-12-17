@@ -9,15 +9,15 @@ are excluded, along with extracted game data and builds that embed those resourc
 The original games and their assets belong to Scott Cawthon.
 
 You’ll need to supply your own authorized local resources to build and run a port.
-The first port includes Brazilian Portuguese subtitles and a dubbing tool.
-The five included tracks contain only Piper speech. The build adds sound effects from your local game files.
+Both ports include Brazilian Portuguese subtitles and isolated Piper speech tracks.
+The build mixes the voices with sound effects from your local game files.
 
 ## Collection
 
 | Game | Directory | Status |
 | --- | --- | --- |
 | Five Nights at Freddy’s | [`fnaf/`](fnaf/) | [Source and build guide](fnaf/README.md) |
-| Five Nights at Freddy’s 2 | `fnaf2/` | Reserved |
+| Five Nights at Freddy’s 2 | [`fnaf2/`](fnaf2/) | [Source and build guide](fnaf2/README.md) |
 | Five Nights at Freddy’s 3 | `fnaf3/` | Reserved |
 | Five Nights at Freddy’s 4 | `fnaf4/` | Reserved |
 | Five Nights at Freddy’s: Sister Location | `fnafsl/` | Reserved |
@@ -33,7 +33,7 @@ light controls, power management, phone calls, jumpscares and multiple endings.
 Brazilian Portuguese subtitles are available independently of the optional dub.
 The port has not been verified to match the original game in every situation.
 
-## Windows quick start
+## Windows quick start for the first game
 
 **Copy `FiveNightsatFreddys.exe` into `fnaf/` beside `build.ps1`.** Open PowerShell
 in that directory and run:
