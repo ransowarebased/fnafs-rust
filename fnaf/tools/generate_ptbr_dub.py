@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import array
 import random
 import struct
@@ -16,8 +17,12 @@ TARGET_SR = 22050
 
 
 def sound(stem: str) -> Path:
-    for directory, ext in [("assets-lossless", "flac"), ("assets-lossless", "wav"), ("assets", "wav")]:
-        path = ROOT / directory / "sounds" / f"{stem}.{ext}"
+    pack = Path(os.environ.get("FNAF_ASSETS", ROOT / "assets-lossless"))
+    candidates = [(pack, "flac"), (pack, "wav")]
+    if "FNAF_ASSETS" not in os.environ:
+        candidates.append((ROOT / "assets", "wav"))
+    for directory, ext in candidates:
+        path = directory / "sounds" / f"{stem}.{ext}"
         if path.is_file():
             return path
     raise FileNotFoundError(f"Missing local sound {stem}. Prepare the game assets first.")

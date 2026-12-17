@@ -1283,8 +1283,7 @@ mod tests {
 
     #[test]
     fn dub_ptbr_resolution_and_streaming_match_voiceovers() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets-lossless");
-        let assets = super::Assets::open(&root).unwrap();
+        let assets = super::Assets::embedded(std::path::Path::new(".")).unwrap();
         for stem in [
             "voiceover1c",
             "voiceover2a",

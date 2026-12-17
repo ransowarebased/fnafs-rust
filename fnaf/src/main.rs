@@ -10,6 +10,7 @@ use macroquad::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+#[cfg(custom_window_icon)]
 fn window_icon() -> macroquad::miniquad::conf::Icon {
     macroquad::miniquad::conf::Icon {
         small: *include_bytes!("../art/rust-icon-16.rgba"),
@@ -25,6 +26,7 @@ fn window_conf() -> Conf {
         window_height: 720,
         window_resizable: true,
         high_dpi: true,
+        #[cfg(custom_window_icon)]
         icon: Some(window_icon()),
         platform: macroquad::miniquad::conf::Platform {
             swap_interval: Some(1),

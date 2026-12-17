@@ -54,9 +54,8 @@ fn embed_windows_icon(manifest_dir: &Path, out: &Path) {
         return;
     }
     let ico = manifest_dir.join("art").join("rust-icon.ico");
-    println!("cargo:rerun-if-changed=art/rust-icon.ico");
     if !ico.is_file() {
-        panic!("Missing Windows icon at {}", ico.display());
+        return;
     }
     let arch = match env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
         Ok("x86") => "x86",
@@ -112,18 +111,30 @@ END
 
 fn main() {
     let manifest_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-    let root = manifest_dir.join("assets-lossless");
+    println!("cargo:rerun-if-env-changed=FNAF_ASSETS");
+    let root = env::var_os("FNAF_ASSETS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| manifest_dir.join("assets-lossless"));
+    println!("cargo:rustc-check-cfg=cfg(custom_window_icon)");
+    println!("cargo:rerun-if-changed=art");
+    if [16, 32, 64].iter().all(|size| {
+        manifest_dir.join(format!("art/rust-icon-{size}.rgba")).is_file()
+    }) {
+        println!("cargo:rustc-cfg=custom_window_icon");
+    }
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    println!("cargo:rerun-if-changed=assets-lossless");
+    println!("cargo:rerun-if-changed={}", root.display());
     if !root.join("manifest.json").is_file() {
-        panic!("Run tools/prepare_assets.py and tools/prepare_lossless_assets.py before building");
+        panic!("Place FiveNightsatFreddys.exe beside build.ps1 and run that script");
     }
     embed_windows_icon(&manifest_dir, &out);
     let mut files = Vec::new();
     walk(&root, &root, &mut files);
     println!("cargo:rerun-if-changed=dub-voice");
     println!("cargo:rerun-if-changed=tools/generate_ptbr_dub.py");
-    println!("cargo:rerun-if-changed=assets/sounds");
+    if manifest_dir.join("assets/sounds").is_dir() {
+        println!("cargo:rerun-if-changed=assets/sounds");
+    }
     println!("cargo:rerun-if-env-changed=PYTHON");
     let mixes = out.join("dub-ptbr");
     let python = env::var_os("PYTHON").unwrap_or_else(|| "python".into());

@@ -11,146 +11,87 @@ light controls, power management, phone calls, jumpscares and multiple endings.
 Brazilian Portuguese subtitles are available independently of the optional dub.
 The port has not been verified to match the original game in every situation.
 
-## Build on Windows with PT-BR phone calls
+## Windows quick start
 
-**Cargo mixes the five calls automatically.** You supply the local game data.
-The repository provides the Portuguese speech. English is the default voice on
-first launch, so select **Options → Phone Voice → Portuguese (PT-BR)** after building.
-
-### 1. Check the prerequisites
-
-Install Rust and Cargo for Windows MSVC, the Visual Studio C++ build tools,
-the Windows SDK, Python 3.10+ and FFmpeg. Start PowerShell in the repository
-root and run the following commands. Stay in `fnaf` for the rest of this guide.
+**Copy `FiveNightsatFreddys.exe` into `fnaf/` beside `build.ps1`.** Open PowerShell
+in that directory and run:
 
 ```powershell
-cd fnaf
-cargo --version
-python --version
-ffmpeg -version
-python -m pip install Pillow
-python -c "from PIL import features; assert features.check('webp'), 'Pillow needs WebP support'"
+.\build.ps1
 ```
 
-You do not need Piper TTS or a voice model to build or play.
+The script extracts and validates the local assets, mixes the five PT-BR
+calls, runs the tests and compiles the game. When it prints `Ready`, run:
 
-### 2. Supply your local game data
-
-Use only game files you are authorized to use. Choose the first case that applies.
-
-- **Already have a complete lossless pack from this port?** Place its
-  `manifest.json`, `images/` and `sounds/` directly inside `fnaf/assets-lossless/`.
-  Skip to step 3.
-- **Already have a CTFAK-CPP export?** Use the folder layout below.
-- **Only have the original Windows executable?** Open your copy in
-  [CTFAK-CPP](https://github.com/Sergey004/ctfak-cpp), select **Dump Everything**
-  and **Export Structure as JSON**, and keep the exported images, sounds and JSON
-  together. See [third-party notices](THIRD_PARTY_NOTICES.md) for the extractor revision
-  used for this port. Copying the executable alone will not create these files.
-
-The default input layout is relative to the repository root.
-
-```text
-fnaf/
-  analysis/
-    dump/
-      Five Nights at Freddys/
-        JSON/
-          application.json
-          banks.json
-        Images/
-          <number>.png
-        Sounds/
-          <original sound files>
+```powershell
+.\target\release\fnaf-rust.exe
 ```
 
-Keep the exported filenames intact. From `fnaf/`, run each command in order.
-Stop if either script reports an error.
+Select **Options → Phone Voice → Portuguese (PT-BR)**. English is the default.
+Press **P** to switch voices and **L** to toggle PT-BR subtitles.
+
+### One-time requirements
+
+Use 64-bit Windows with Rust (MSVC), Cargo, Visual Studio 2022 C++ Build Tools
+with the Windows SDK, and Python 3.10+ with pip. Make sure `python` and `cargo`
+work in PowerShell. The first build needs internet access for dependencies.
+Use only a game copy you are authorized to use.
+
+If your game has another filename or is installed elsewhere, give the script
+its path instead of copying or renaming it.
+
+```powershell
+.\build.ps1 -GameExe "D:\Games\FNAF\FiveNightsatFreddys.exe"
+```
+
+### What the script does
+
+- Downloads a fixed [CTFAK-CPP revision](https://github.com/Sergey004/ctfak-cpp/tree/0bf985330880f3f33c38897552e70f10ce2b5375),
+  verifies the archive SHA-256 and compiles the extractor locally. Missing
+  CMake, Pillow and FFmpeg dependencies are installed under `target/local-game/`
+  using pip. The script reads the original EXE locally without launching or uploading it.
+- Checks for 605 images, 52 sounds and 17 frames. The tested Windows release
+  uses Fusion build 284. Other releases may have different resources.
+- Caches the lossless pack under `target/local-game/<EXE SHA-256>/`.
+  Keep the EXE in place and repeat the command for later builds.
+  Use `.\build.ps1 -PrepareAssets` to force a fresh extraction.
+- Mixes the [five isolated Portuguese voices](dub-voice/) with your local
+  ringtones, receiver clicks and call endings. Night 4 also uses knocks,
+  music box, groans and footsteps. No Piper installation is needed.
+  Keep the executable, cache and mixed audio out of Git.
+
+### Manual setup for developers
+
+If you already have `assets-lossless/` or a CTFAK-CPP export, you can omit
+the EXE and use `.\build.ps1` with those files. For the individual commands
+below, install Python with Pillow (WebP support) and FFmpeg on PATH.
+Run them from `fnaf/`.
+
+Skip the preparation commands if `assets-lossless/` already contains
+`manifest.json`, `images/` and `sounds/`. Otherwise put the CTFAK-CPP export
+in `analysis/dump/Five Nights at Freddys/` with `JSON/application.json`,
+`JSON/banks.json`, `Images/` and `Sounds/` inside it. Then run:
 
 ```powershell
 python tools/prepare_assets.py
 python tools/prepare_lossless_assets.py
 ```
 
-For an export stored elsewhere, replace the first command with
-`python tools/prepare_assets.py --dump "D:\Exports\Five Nights at Freddys"`.
-Point `--dump` at the folder containing `JSON`, `Images` and `Sounds`.
-The optional `--exe` argument records a checksum of the original executable.
-It does not extract assets.
-
-The first script checks for 605 images, 52 sounds and 17 frames and creates
-`assets/`. The second creates `assets-lossless/`. Check the result before compiling.
-
-```powershell
-Test-Path .\assets-lossless\manifest.json
-Get-ChildItem .\assets-lossless\sounds\voiceover*
-```
-
-Expect `True` and five calls named `voiceover1c`, `voiceover2a`, `voiceover3`,
-`voiceover4` and `voiceover5`. Keep the entire sound bank, including the
-separate effects for Night 4.
-
-### 3. Provide a local window icon
-
-The build needs three raw RGBA files and a Windows icon. If you already have
-all four files in `art/`, skip this step. Otherwise, save your own square PNG
-(at least 256 × 256 pixels) as `fnaf/art/rust-icon.png`. This PowerShell snippet
-creates the required files and replaces any existing icons with those names.
-
-```powershell
-@'
-from pathlib import Path
-from PIL import Image
-
-art = Path("art")
-icon = Image.open(art / "rust-icon.png").convert("RGBA")
-for size in (16, 32, 64):
-    pixels = icon.resize((size, size), Image.Resampling.LANCZOS)
-    (art / f"rust-icon-{size}.rgba").write_bytes(pixels.tobytes())
-icon.save(art / "rust-icon.ico", sizes=[(s, s) for s in (16, 32, 48, 64, 128, 256)])
-'@ | python -
-```
-
-### 4. Compile and start the game
+For this manual layout, build directly with Cargo:
 
 ```powershell
 cargo test --all-targets --locked
 cargo build --release --locked
-.\target\release\fnaf-rust.exe
 ```
 
-During compilation, `build.rs` runs `tools/generate_ptbr_dub.py`. It combines
-the [five voice tracks](dub-voice/) with local rings, receiver clicks and call
-endings. Night 4 also uses knocks, music box, groans and footsteps. The mixer
-looks in `assets-lossless/sounds/` first, then in `assets/sounds/` for WAVs.
-Cargo embeds the resulting mixes in the executable. Keep the executable,
-extracted files and mixed audio out of version control.
+Custom icons are optional. Supply `art/rust-icon.ico` for the Windows executable
+and matching square raw RGBA files `art/rust-icon-16.rgba`, `rust-icon-32.rgba`
+and `rust-icon-64.rgba` for the window. Otherwise the build uses default icons.
 
-Alternatively, after setting up the default dump path and icons, you can run
-`.\build.ps1 -PrepareAssets` from `fnaf/` to prepare, test and build in one step.
-This script also copies the result to `FNAF Rust.exe` in the repository root
-and removes `FiveNightsAtFreddys-Rust.exe` there if present. For a local
-graphics and audio check, run `.\target\release\fnaf-rust.exe --smoke-test`.
-
-### 5. Switch to Portuguese
-
-On the title screen, open **Options** and click **Phone Voice** until it shows
-**Portuguese (PT-BR)**. The **PT-BR Subtitles** setting is independent and
-defaults to **ON**. The game saves both choices in `save.json`.
-
-Press **P** to switch voices or **L** to toggle subtitles. Start Night 1 and
-let the phone ring. You should hear the local ringtone followed by Portuguese
-speech. If the call is in English, check **Phone Voice** before rebuilding.
-
-### Optional audio tools
-
-- To listen to the finished mixes outside the game, run
-  `python tools/generate_ptbr_dub.py`. This replaces the five files in the
-  ignored `dub-ptbr/` folder. Cargo builds its own copies separately.
-- Only maintainers regenerating the isolated speech need Piper TTS.
-  `python tools/render_ptbr_voice.py` reads `src/subtitles.rs`, downloads
-  the Faber model if missing and replaces the tracks in `dub-voice/`.
-  Never put game recordings or mixed audio in that folder.
+To export the five mixed calls separately with the manual layout, run
+`python tools/generate_ptbr_dub.py`. It replaces the files in the ignored
+`dub-ptbr/` directory. Only maintainers regenerating the isolated speech
+need Piper TTS and `python tools/render_ptbr_voice.py`.
 
 ## Controls and progress
 
