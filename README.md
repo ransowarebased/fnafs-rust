@@ -1,5 +1,88 @@
 # fnafs-rust
 
-[**Five Nights at Freddy’s 1**](fnaf1/README.md) — Rust source, tests, build tools and Brazilian Portuguese subtitles.
+The [first game](fnaf/) is the only Rust project currently in this repository.
+The folders `fnaf2/`, `fnaf3/`, `fnaf4/` and `fnafsl/` are reserved for future work.
 
-Run project commands from `fnaf1/`. Game assets and compiled binaries are excluded.
+## Five Nights at Freddy’s 1 in Rust
+
+This unofficial Rust port includes source code, tests, Brazilian Portuguese subtitles
+and tools for preparing local resources. Scott Cawthon owns the original game,
+artwork and audio. See [third-party notices](fnaf/THIRD_PARTY_NOTICES.md) for credits.
+
+## Project status
+
+The port covers nights 1–6 and Custom Night, with 11 camera views, door and
+light controls, power management, phone calls, jumpscares and multiple endings.
+Brazilian Portuguese subtitles are available independently of the optional dub.
+The port has not been verified to match the original game in every situation.
+
+## Local requirements
+
+From the repository root, switch to the project directory before running the
+remaining commands.
+
+```powershell
+cd fnaf
+```
+
+A fresh clone needs additional local files
+before it can build. Use only resources you have permission to use.
+
+- **Game data** — The build reads `assets-lossless/manifest.json` and the files
+  it references. The preparation scripts require Python, Pillow, FFmpeg, the
+  original executable and a local CTFAK-CPP dump in `analysis/dump/Five Nights at Freddys/`.
+  By default, the scripts expect `FiveNightsatFreddys.exe` in the repository root.
+  Use the `--exe` option of `tools/prepare_assets.py` to specify a different location.
+- **Window icons** — Supply your own raw RGBA files in `art/` named
+  `rust-icon-16.rgba`, `rust-icon-32.rgba` and `rust-icon-64.rgba`. Each file
+  must be square with the indicated size in pixels. Windows MSVC builds also
+  require `art/rust-icon.ico` and the Windows SDK.
+
+## Optional Brazilian Portuguese dubbing
+
+The generated tracks in `dub-ptbr/` mix speech with original ringtones and sound
+effects, so Git ignores this directory. To regenerate the tracks locally, install
+Piper TTS and FFmpeg, prepare the WAV files in `assets/sounds/` and run:
+
+```powershell
+python tools/generate_ptbr_dub.py
+```
+
+The script reads `src/subtitles.rs` and downloads the voice model if needed.
+Regenerate the tracks before building to include them in the executable.
+
+## Build and test
+
+With Rust installed and local resources ready, run:
+
+```powershell
+cargo test --all-targets --locked
+cargo build --release --locked
+```
+
+On Windows the executable is `target/release/fnaf-rust.exe`. The alternative
+`./build.ps1 -PrepareAssets` also prepares resources using the default paths.
+It copies the executable to the repository root and removes the previous
+`FiveNightsAtFreddys-Rust.exe` there if present.
+
+The executable embeds local game resources. Keep binaries and screenshots
+out of version control. Run with `--smoke-test` to capture screenshots locally.
+
+## Controls and progress
+
+| Action | Input |
+| --- | --- |
+| Look around | Mouse or arrow keys |
+| Operate doors | A / D |
+| Hold lights on | Q / E |
+| Toggle monitor | Space or bottom bar |
+| Switch cameras | Click the map |
+| Pause / help | Esc / F1 |
+| Toggle sound / fullscreen | M / F11 |
+| Select a character and adjust difficulty in Custom Night | Tab and arrow keys |
+
+Progress unlocks later nights and Custom Night. The game stores progress in
+`save.json` beside the executable. Press Delete on the title screen to reset it.
+
+Known differences from the original include random event timing, audio mixing,
+fonts and transitions.

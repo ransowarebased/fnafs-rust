@@ -4,9 +4,16 @@ This unofficial Rust port includes source code, tests, Brazilian Portuguese subt
 and tools for preparing local resources. Scott Cawthon owns the original game,
 artwork and audio. See [third-party notices](THIRD_PARTY_NOTICES.md) for credits.
 
+## Project status
+
+The port covers nights 1–6 and Custom Night, with 11 camera views, door and
+light controls, power management, phone calls, jumpscares and multiple endings.
+Brazilian Portuguese subtitles are available independently of the optional dub.
+The port has not been verified to match the original game in every situation.
+
 ## Local requirements
 
-Run all commands below from `fnaf1/`. A fresh clone needs additional local files
+Run all commands below from `fnaf/`. A fresh clone needs additional local files
 before it can build. Use only resources you have permission to use.
 
 - **Game data** — The build reads `assets-lossless/manifest.json` and the files
