@@ -22,7 +22,8 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let n = args.next().unwrap().parse::<usize>().unwrap() - 1;
     let mut b = vec![0.; args.next().unwrap().parse().unwrap()];
-    let mut seed = 9921 + n as u32;
+    // Preserve the original synthetic handset and line noise across bell revisions.
+    let mut seed: u32 = [462633271, 911593424, 2000780691, 2955491214, 1981191413][n];
     let mut noise = || {
         seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
         2. * seed as f64 / u32::MAX as f64 - 1.
@@ -34,26 +35,31 @@ fn main() {
         (3.35, 2.10, 1.35, 17.30, 60.88),
         (3.90, 2.05, 1.15, 17.08, 36.02),
     ][n];
-    // A striker alternates between two resonant bells.
+    // Two slightly asymmetric metal cups. Each strike excites multiple modes.
     for k in 0..3 {
         let duration = if k == 2 { last } else { full };
-        for j in 0..40 {
-            let offset = j as f64 / 17.5;
-            if offset >= duration - 0.045 {
-                break;
-            }
-            let hz = if j % 2 == 0 { 816. } else { 1042. };
-            event(
-                &mut b,
-                first + 6. * k as f64 + offset,
-                (duration - offset).min(0.23),
-                |t| {
-                    2450.
-                        * (-19. * t).exp()
-                        * (wave(hz * t) + 0.39 * wave(1.53 * hz * t) + 0.24 * wave(2.78 * hz * t))
-                        + 900. * noise() * (-195. * t).exp()
-                },
-            );
+        let mut offset = 0.0;
+        let mut j = 0;
+        while offset < duration - 0.13 {
+            let a = j as f64 + 7.0 * k as f64;
+            let left = j % 2 == 0;
+            let hz = if left { 636.5 } else { 792.0 };
+            let force = if left { 2910.0 } else { 1790.0 };
+            let gain = force * (1.0 + 0.09 * wave(a * 0.237));
+            let start = first + 6.0 * k as f64 + offset;
+            let tail = (duration - offset + 0.020_f64).min(0.43);
+            event(&mut b, start, tail, |t| {
+                let phase = hz * t + 0.015 * (1.0 - (-215.0 * t).exp());
+                let body = (-10.8 * t).exp() * (wave(phase) + 0.32 * wave(phase + 4.2 * t));
+                let metal = (-21.0 * t).exp()
+                    * (0.44 * wave(4.12 * phase)
+                        + 0.37 * wave(4.98 * phase)
+                        + 0.28 * wave(6.45 * phase));
+                let contact = (-165.0 * t).exp() * wave(3220.0 * t + 0.48 * wave(1437.0 * t));
+                gain * (body + metal + 0.55 * contact)
+            });
+            offset += 0.0305 + 0.0014 * wave(0.31 * a) + 0.002 * (-0.36 * a).exp();
+            j += 1;
         }
     }
     for at in [pickup - 0.025, end] {
