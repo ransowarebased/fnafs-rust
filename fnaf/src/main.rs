@@ -13,9 +13,9 @@ use std::path::PathBuf;
 #[cfg(custom_window_icon)]
 fn window_icon() -> macroquad::miniquad::conf::Icon {
     macroquad::miniquad::conf::Icon {
-        small: *include_bytes!("../art/rust-icon-16.rgba"),
-        medium: *include_bytes!("../art/rust-icon-32.rgba"),
-        big: *include_bytes!("../art/rust-icon-64.rgba"),
+        small: *include_bytes!("../art/armored-bear-16.rgba"),
+        medium: *include_bytes!("../art/armored-bear-32.rgba"),
+        big: *include_bytes!("../art/armored-bear-64.rgba"),
     }
 }
 

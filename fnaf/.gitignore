@@ -19,6 +19,11 @@
 !/tools/*.py
 /art/*
 !/art/ICON_REQUEST.md
+!/art/armored-bear.png
+!/art/armored-bear.ico
+!/art/armored-bear-16.rgba
+!/art/armored-bear-32.rgba
+!/art/armored-bear-64.rgba
 
 # Recursos locais, incluindo variantes do ícone
 /art/original-icon.ico

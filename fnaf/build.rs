@@ -53,7 +53,7 @@ fn embed_windows_icon(manifest_dir: &Path, out: &Path) {
     {
         return;
     }
-    let ico = manifest_dir.join("art").join("rust-icon.ico");
+    let ico = manifest_dir.join("art").join("armored-bear.ico");
     if !ico.is_file() {
         return;
     }
@@ -62,7 +62,7 @@ fn embed_windows_icon(manifest_dir: &Path, out: &Path) {
         Ok("aarch64") => "arm64",
         _ => "x64",
     };
-    let rc_exe = find_rc_exe(arch).expect("Windows SDK rc.exe is required to embed rust-icon.ico");
+    let rc_exe = find_rc_exe(arch).expect("Windows SDK rc.exe is required to embed armored-bear.ico");
     let rc_path = out.join("app.rc");
     let res_path = out.join("app.res");
     let ico_escaped = ico.to_string_lossy().replace('\\', "/");
@@ -118,7 +118,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(custom_window_icon)");
     println!("cargo:rerun-if-changed=art");
     if [16, 32, 64].iter().all(|size| {
-        manifest_dir.join(format!("art/rust-icon-{size}.rgba")).is_file()
+        manifest_dir.join(format!("art/armored-bear-{size}.rgba")).is_file()
     }) {
         println!("cargo:rustc-cfg=custom_window_icon");
     }

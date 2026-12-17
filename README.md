@@ -106,9 +106,9 @@ cargo test --all-targets --locked
 cargo build --release --locked
 ```
 
-Custom icons are optional. Supply `art/rust-icon.ico` for the Windows executable
-and matching square raw RGBA files `art/rust-icon-16.rgba`, `rust-icon-32.rgba`
-and `rust-icon-64.rgba` for the window. Otherwise the build uses default icons.
+The build includes the armored bear icon. Windows uses `art/armored-bear.ico`
+for the executable, and the game window uses the matching 16, 32 and 64 pixel
+RGBA files in `art/`. No manual icon setup is required.
 
 To export the five mixed calls separately with the manual layout, run
 `python tools/generate_ptbr_dub.py`. It replaces the files in the ignored
