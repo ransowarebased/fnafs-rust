@@ -10,7 +10,7 @@ The original games and their assets belong to Scott Cawthon.
 
 You’ll need to supply your own authorized local resources to build and run a port.
 The first port includes Brazilian Portuguese subtitles and a dubbing tool.
-Generated audio stays local because it mixes speech with original sound effects.
+The five included tracks use Piper speech and independently synthesized effects.
 
 ## Collection
 
@@ -57,7 +57,16 @@ before it can build. Use only resources you have permission to use.
 
 ### Optional Brazilian Portuguese dubbing
 
-The generated tracks in `dub-ptbr/` mix speech with original ringtones and sound
+Listen to the [five PT-BR calls](fnaf/dub-synthetic/). The build uses these FLACs
+by default. A local mix in `dub-ptbr/` takes precedence for the corresponding night.
+
+To render the included version, run `python tools/render_synthetic_dub.py`
+with Python, Piper TTS, FFmpeg and Rust installed. The renderer uses subtitle
+timings and [procedural Rust effects](fnaf/tools/phone_sfx.rs). It does not read
+game recordings. The bell, receiver clicks, knocks, chimes, footsteps and
+distorted voices are synthesized independently.
+
+The separate local tracks in `dub-ptbr/` mix speech with original ringtones and sound
 effects, so Git ignores this directory. To regenerate the tracks locally, install
 Piper TTS and FFmpeg, prepare the WAV files in `assets/sounds/` and run:
 

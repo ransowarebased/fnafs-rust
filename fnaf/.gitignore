@@ -43,3 +43,14 @@
 save.json
 __pycache__/
 .pytest_cache/
+
+
+# Only independently rendered tracks
+!/tools/phone_sfx.rs
+!/dub-synthetic/
+/dub-synthetic/*
+!/dub-synthetic/voiceover1c.flac
+!/dub-synthetic/voiceover2a.flac
+!/dub-synthetic/voiceover3.flac
+!/dub-synthetic/voiceover4.flac
+!/dub-synthetic/voiceover5.flac

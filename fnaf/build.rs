@@ -121,10 +121,16 @@ fn main() {
     embed_windows_icon(&manifest_dir, &out);
     let mut files = Vec::new();
     walk(&root, &root, &mut files);
-    let dub_dir = manifest_dir.join("dub-ptbr");
     println!("cargo:rerun-if-changed=dub-ptbr");
-    if dub_dir.is_dir() {
-        walk(&manifest_dir, &dub_dir, &mut files);
+    println!("cargo:rerun-if-changed=dub-synthetic");
+    for stem in ["voiceover1c", "voiceover2a", "voiceover3", "voiceover4", "voiceover5"] {
+        let key = format!("dub-ptbr/{stem}.flac");
+        let local = manifest_dir.join(&key);
+        let synthetic = manifest_dir.join("dub-synthetic").join(format!("{stem}.flac"));
+        let track = if local.is_file() { local } else { synthetic };
+        if track.is_file() {
+            files.push((key, track));
+        }
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let mut blob = fs::File::create(out.join("assets.pack")).unwrap();
