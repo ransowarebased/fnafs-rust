@@ -1,22 +1,39 @@
 # fnafs-rust
 
-The [first game](fnaf/) is the only Rust project currently in this repository.
-The folders `fnaf2/`, `fnaf3/`, `fnaf4/` and `fnafsl/` are reserved for future work.
+A collection of unofficial Rust ports of the Five Nights at Freddy’s games.
+Each game has its own directory for source code, tests, tools and documentation.
 
-## Five Nights at Freddy’s 1 in Rust
+**This repository does not include Scott Cawthon’s proprietary game files.**
+The original executables, artwork, icons, music, sound effects and voice recordings
+are excluded, along with extracted game data and builds that embed those resources.
+The original games and their assets belong to Scott Cawthon.
 
-This unofficial Rust port includes source code, tests, Brazilian Portuguese subtitles
-and tools for preparing local resources. Scott Cawthon owns the original game,
-artwork and audio. See [third-party notices](fnaf/THIRD_PARTY_NOTICES.md) for credits.
+You’ll need to supply your own authorized local resources to build and run a port.
+The first port includes Brazilian Portuguese subtitles and a dubbing tool.
+Generated audio stays local because it mixes speech with original sound effects.
 
-## Project status
+## Collection
+
+| Game | Directory | Status |
+| --- | --- | --- |
+| Five Nights at Freddy’s | [`fnaf/`](fnaf/) | [Source and build guide](fnaf/README.md) |
+| Five Nights at Freddy’s 2 | `fnaf2/` | Reserved |
+| Five Nights at Freddy’s 3 | `fnaf3/` | Reserved |
+| Five Nights at Freddy’s 4 | `fnaf4/` | Reserved |
+| Five Nights at Freddy’s: Sister Location | `fnafsl/` | Reserved |
+
+## Five Nights at Freddy’s
+
+See the [third-party notices](fnaf/THIRD_PARTY_NOTICES.md) for credits and licenses.
+
+### Project status
 
 The port covers nights 1–6 and Custom Night, with 11 camera views, door and
 light controls, power management, phone calls, jumpscares and multiple endings.
 Brazilian Portuguese subtitles are available independently of the optional dub.
 The port has not been verified to match the original game in every situation.
 
-## Local requirements
+### Local requirements
 
 From the repository root, switch to the project directory before running the
 remaining commands.
@@ -38,7 +55,7 @@ before it can build. Use only resources you have permission to use.
   must be square with the indicated size in pixels. Windows MSVC builds also
   require `art/rust-icon.ico` and the Windows SDK.
 
-## Optional Brazilian Portuguese dubbing
+### Optional Brazilian Portuguese dubbing
 
 The generated tracks in `dub-ptbr/` mix speech with original ringtones and sound
 effects, so Git ignores this directory. To regenerate the tracks locally, install
@@ -51,7 +68,7 @@ python tools/generate_ptbr_dub.py
 The script reads `src/subtitles.rs` and downloads the voice model if needed.
 Regenerate the tracks before building to include them in the executable.
 
-## Build and test
+### Build and test
 
 With Rust installed and local resources ready, run:
 
@@ -68,7 +85,7 @@ It copies the executable to the repository root and removes the previous
 The executable embeds local game resources. Keep binaries and screenshots
 out of version control. Run with `--smoke-test` to capture screenshots locally.
 
-## Controls and progress
+### Controls and progress
 
 | Action | Input |
 | --- | --- |
